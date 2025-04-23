@@ -61,10 +61,7 @@ CREATE TABLE Tirage_au_sort (
     id_utilisateur INT UNIQUE REFERENCES GrandPublic(id),
     dateInscription DATE,
     statut VARCHAR(20),
-    dateTirage DATE,
-    CHECK (
-        EXTRACT(YEAR FROM AGE(dateTirage, (SELECT dateNaiss FROM Utilisateurs WHERE Utilisateurs.id = Tirage_au_sort.id_utilisateur))) >= 15
-    )
+    dateTirage DATE
 );
 
 -- File d'attente
