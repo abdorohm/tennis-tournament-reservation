@@ -1,3 +1,8 @@
+DROP TRIGGER IF EXISTS trigger_verifier_age ON Tirage_au_sort;
+DROP TRIGGER IF EXISTS trigger_verifier_tirage_avant_achat ON Achat;
+DROP TRIGGER IF EXISTS trigger_verifier_date_achat ON Achat;
+
+
 CREATE OR REPLACE FUNCTION verifier_age_tirage()
 RETURNS TRIGGER AS $$
 DECLARE
@@ -34,3 +39,70 @@ CREATE TRIGGER trigger_verifier_age
 BEFORE INSERT OR UPDATE ON Tirage_au_sort
 FOR EACH ROW
 EXECUTE FUNCTION verifier_age_tirage();
+
+
+CREATE OR REPLACE FUNCTION verifier_eligibilite_reservation()
+RETURNS TRIGGER AS $$
+DECLARE
+    t_statut VARCHAR(20);
+BEGIN
+    -- On regarde si l'utilisateur est un grand public 
+    IF EXISTS(SELECT 1 FROM GrandPublic WHERE GrandPublic.id = NEW.id_utilisateur) THEN
+        SELECT statut INTO t_statut 
+        FROM Tirage_au_sort
+        WHERE id_utilisateur = NEW.id_utilisateur;
+
+        IF t_statut IS NULL OR t_statut != 'gagnant' THEN
+            RAISE EXCEPTION ' Utilisateur grand public doit avoir été tiré au sort pour pouvoir réserver';
+        END IF;
+    END IF;
+
+    RETURN NEW;
+
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_verifier_tirage_avant_achat
+BEFORE INSERT OR UPDATE ON Achat
+FOR EACH ROW
+EXECUTE FUNCTION verifier_eligibilite_reservation();
+
+CREATE OR REPLACE FUNCTION verifier_achat_avant_ouverture()
+RETURNS TRIGGER AS $$
+DECLARE
+    date_debut DATE;
+    date_fin DATE;
+    date_achat DATE;
+BEGIN
+    -- On regarde ici les dates d'achat coïncident avec la catégorie de l'utilisateur
+    date_achat := NEW.date;
+    IF EXISTS(SELECT 1 FROM PresidentsClub WHERE PresidentsClub.id = NEW.id_utilisateur) THEN 
+        date_debut := MAKE_DATE(2025,1,27);
+        date_fin := MAKE_DATE(2025,2,9);
+    ELSIF EXISTS(SELECT 1 FROM LicenciesFFT WHERE LicenciesFFT.id = NEW.id_utilisateur) THEN 
+        date_debut := MAKE_DATE(2025,2,20);
+        date_fin := MAKE_DATE(2025,2,24);
+    ELSIF EXISTS(SELECT 1 FROM UtilisateursPremium WHERE UtilisateursPremium.id = NEW.id_utilisateur) THEN 
+        date_debut := MAKE_DATE(2025,3,12);
+        date_fin := MAKE_DATE(2025,3,16);
+    ELSIF EXISTS(SELECT 1 FROM Handicap WHERE Handicap.id = NEW.id_utilisateur) THEN 
+        date_debut := MAKE_DATE(2025,3,12);
+        date_fin := MAKE_DATE(2025,5,31);
+    ELSE 
+        RETURN NEW;
+    END IF;
+
+    IF date_achat < date_debut OR date_achat > date_fin THEN 
+        RAISE EXCEPTION 'L achat d un billet ne peut plus effectué à l heure actuelle ';
+    END IF;
+
+    RETURN NEW;
+
+END;
+$$ LANGUAGE plpgsql;
+
+
+CREATE TRIGGER trigger_verifier_date_achat
+BEFORE INSERT OR UPDATE ON Achat
+FOR EACH ROW
+EXECUTE FUNCTION verifier_achat_avant_ouverture();
