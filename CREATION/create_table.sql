@@ -1,6 +1,7 @@
 DROP TABLE IF EXISTS Achat CASCADE;
 DROP TABLE IF EXISTS Revente CASCADE;
 DROP TABLE IF EXISTS Billet CASCADE;
+DROP TABLE IF EXISTS Prix CASCADE;
 DROP TABLE IF EXISTS Restriction CASCADE;
 DROP TABLE IF EXISTS Match_Joueurs CASCADE;
 DROP TABLE IF EXISTS Match CASCADE;
@@ -135,10 +136,15 @@ CREATE TABLE Restriction (
 CREATE TABLE Billet (
     id BIGINT PRIMARY KEY,
     categorie VARCHAR(50) REFERENCES Categories(nom),
-    prix DECIMAL(8,2),
     date DATE,
     id_session INT REFERENCES Session(id),
     id_restriction INT REFERENCES Restriction(id)
+);
+
+CREATE TABLE Prix (
+    type_court VARCHAR(50) REFERENCES TypeCourt(nom),
+    categorie VARCHAR(50) REFERENCES Categories(nom),
+    prix DECIMAL(8,2)
 );
 
 -- Transactions
