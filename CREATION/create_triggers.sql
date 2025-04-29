@@ -74,7 +74,7 @@ DECLARE
     date_fin DATE;
     date_achat DATE;
 BEGIN
-    -- On regarde ici les dates d'achat coïncident avec la catégorie de l'utilisateur
+    -- On regarde ici si les dates d'achat coïncident avec la catégorie de l'utilisateur
     date_achat := NEW.date;
     IF EXISTS(SELECT 1 FROM PresidentsClub WHERE PresidentsClub.id = NEW.id_utilisateur) THEN 
         date_debut := MAKE_DATE(2025,1,27);
