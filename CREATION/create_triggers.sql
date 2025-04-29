@@ -41,7 +41,7 @@ FOR EACH ROW
 EXECUTE FUNCTION verifier_age_tirage();
 
 
-CREATE OR REPLACE FUNCTION verifier_eligibilite_reservation()
+CREATE OR REPLACE FUNCTION verifier_reservation_gpublic()
 RETURNS TRIGGER AS $$
 DECLARE
     t_statut VARCHAR(20);
@@ -65,9 +65,9 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trigger_verifier_tirage_avant_achat
 BEFORE INSERT OR UPDATE ON Achat
 FOR EACH ROW
-EXECUTE FUNCTION verifier_eligibilite_reservation();
+EXECUTE FUNCTION verifier_reservation_gpublic();
 
-CREATE OR REPLACE FUNCTION verifier_achat_avant_ouverture()
+CREATE OR REPLACE FUNCTION verifier_reservation_date()
 RETURNS TRIGGER AS $$
 DECLARE
     date_debut DATE;
@@ -89,6 +89,7 @@ BEGIN
         date_debut := MAKE_DATE(2025,3,12);
         date_fin := MAKE_DATE(2025,5,31);
     ELSE 
+        -- Le cas grand public est déjà géré dans le trigger dédié
         RETURN NEW;
     END IF;
 
@@ -105,4 +106,4 @@ $$ LANGUAGE plpgsql;
 CREATE TRIGGER trigger_verifier_date_achat
 BEFORE INSERT OR UPDATE ON Achat
 FOR EACH ROW
-EXECUTE FUNCTION verifier_achat_avant_ouverture();
+EXECUTE FUNCTION verifier_reservation_date();
