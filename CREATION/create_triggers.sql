@@ -107,3 +107,12 @@ CREATE TRIGGER trigger_verifier_date_achat
 BEFORE INSERT OR UPDATE ON Achat
 FOR EACH ROW
 EXECUTE FUNCTION verifier_reservation_date();
+
+
+CREATE OR REPLACE FUNCTION verifier_nb_billets()
+RETURNS TRIGGER AS $$
+DECLARE
+BEGIN
+    
+END;
+$$ LANGUAGE plpgsql;

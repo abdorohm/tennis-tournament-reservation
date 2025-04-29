@@ -19,6 +19,7 @@ DROP TABLE IF EXISTS LicenciesFFT CASCADE;
 DROP TABLE IF EXISTS UtilisateursPremium CASCADE;
 DROP TABLE IF EXISTS PresidentsClub CASCADE;
 DROP TABLE IF EXISTS Utilisateurs CASCADE;
+DROP TABLE IF EXISTS Court_Session CASCADE;
 
 
 
@@ -103,6 +104,12 @@ CREATE TABLE Session (
     type_session VARCHAR(20) CHECK (type_session IN ('qualification', 'principal')),
     moment VARCHAR(20) CHECK (moment IN ('journée', 'soirée')),
     places INT NOT NULL
+);
+
+CREATE TABLE Court_Session (
+    id_court BIGINT REFERENCES Court(id),
+    id_session BIGINT REFERENCES Session(id),
+    PRIMARY KEY(id_court, id_session)
 );
 
 CREATE TABLE Match (
