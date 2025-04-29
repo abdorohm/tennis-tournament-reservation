@@ -107,8 +107,8 @@ CREATE TABLE Session (
 );
 
 CREATE TABLE Court_Session (
-    id_court BIGINT REFERENCES Court(id),
-    id_session BIGINT REFERENCES Session(id),
+    id_court INT REFERENCES Court(id),
+    id_session INT REFERENCES Session(id),
     PRIMARY KEY(id_court, id_session)
 );
 
