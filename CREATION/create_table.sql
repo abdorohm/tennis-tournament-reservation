@@ -160,10 +160,12 @@ CREATE TABLE Prix (
 CREATE TABLE Achat (
     id_utilisateur INT REFERENCES Utilisateurs(id),
     id_billet INT REFERENCES Billet(id),
-    date DATE,
+    date TIMESTAMP,
     prix DECIMAL(8,2),
-    PRIMARY KEY(id_utilisateur, id_billet)
+    PRIMARY KEY(id_utilisateur, id_billet),
+    CHECK (EXTRACT(HOUR FROM date) >= 10)
 );
+
 
 CREATE TABLE Revente (
     id_utilisateur INT REFERENCES Utilisateurs(id),
