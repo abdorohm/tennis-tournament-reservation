@@ -63,8 +63,10 @@ CREATE TABLE Tirage_au_sort (
     id_utilisateur INT UNIQUE REFERENCES GrandPublic(id),
     dateInscription DATE,
     statut VARCHAR(20),
-    dateTirage DATE
+    dateTirage DATE,
+    CHECK (dateTirage > DATE '2025-01-27' AND dateTirage < DATE '2025-02-09')
 );
+
 
 -- File d'attente
 CREATE TABLE File_attente (
