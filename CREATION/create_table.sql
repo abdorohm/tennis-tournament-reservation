@@ -107,6 +107,15 @@ CREATE TABLE Court_Categories (
 );
 
 -- Sessions, matchs, joueurs
+
+CREATE TABLE Joueurs (
+    id BIGINT PRIMARY KEY,
+    nom VARCHAR(100),
+    prenom VARCHAR(100),
+    sexe CHAR(1) CHECK (sexe IN ('M', 'F'))
+);
+
+
 CREATE TABLE Session (
     id BIGINT PRIMARY KEY,
     date DATE NOT NULL,
@@ -126,13 +135,6 @@ CREATE TABLE Match (
     tour VARCHAR(50),
     nb_sets INT,
     id_session INT REFERENCES Session(id)
-);
-
-CREATE TABLE Joueurs (
-    id BIGINT PRIMARY KEY,
-    nom VARCHAR(100),
-    prenom VARCHAR(100),
-    sexe CHAR(1) CHECK (sexe IN ('M', 'F'))
 );
 
 CREATE TABLE Match_Joueurs (
