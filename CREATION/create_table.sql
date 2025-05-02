@@ -20,6 +20,7 @@ DROP TABLE IF EXISTS UtilisateursPremium CASCADE;
 DROP TABLE IF EXISTS PresidentsClub CASCADE;
 DROP TABLE IF EXISTS Utilisateurs CASCADE;
 DROP TABLE IF EXISTS Court_Session CASCADE;
+DROP TABLE IF EXISTS Connexions CASCADE;
 
 
 
@@ -74,6 +75,12 @@ CREATE TABLE File_attente (
     id_utilisateur INT REFERENCES GrandPublic(id),
     position INT,
     dateArrivee TIMESTAMP
+);
+
+CREATE TABLE Connexions (
+    id INT PRIMARY KEY,
+    id_utilisateur INT UNIQUE REFERENCES GrandPublic(id),
+    date_connexion TIMESTAMP
 );
 
 -- Courts, catégories et types
@@ -137,6 +144,7 @@ CREATE TABLE Match_Joueurs (
 -- Billets et restrictions
 CREATE TABLE Restriction (
     id BIGINT PRIMARY KEY,
+    type_court VARCHAR(50) REFERENCES TypeCourt(nom),
     date_debut DATE,
     date_fin DATE,
     nbMaxBillets INT
@@ -146,8 +154,7 @@ CREATE TABLE Billet (
     id BIGINT PRIMARY KEY,
     categorie VARCHAR(50) REFERENCES Categories(nom),
     date DATE,
-    id_session INT REFERENCES Session(id),
-    id_restriction INT REFERENCES Restriction(id)
+    id_session INT REFERENCES Session(id)
 );
 
 CREATE TABLE Prix (
