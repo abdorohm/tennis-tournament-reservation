@@ -90,7 +90,7 @@ CREATE TABLE TypeCourt (
 
 CREATE TABLE Court (
     id BIGINT PRIMARY KEY,
-    Nom VARCHAR(100) UNIQUE NOT NULL,
+    nom VARCHAR(100) UNIQUE NOT NULL,
     capacite INT NOT NULL,
     typeCourt VARCHAR(50) REFERENCES TypeCourt(nom)
 );
@@ -112,7 +112,7 @@ CREATE TABLE Joueurs (
     id BIGINT PRIMARY KEY,
     nom VARCHAR(100),
     prenom VARCHAR(100),
-    sexe CHAR(1) CHECK (sexe IN ('M', 'F'))
+    sexe CHAR(1) CHECK (sexe IN ('H', 'F'))
 );
 
 
