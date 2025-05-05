@@ -121,8 +121,9 @@ DECLARE
     t_prix DECIMAL(8,2);
     t_typecourt VARCHAR(50);
 BEGIN   
+    RAISE NOTICE 'Tentative d achat pour l utilisateur % pour le billet % ... ', t_id_user, t_id_billet;
     IF NOT EXISTS (SELECT 1 FROM Utilisateurs WHERE id = t_id_user) THEN
-        RETURN 'Erreur : utilisateur inexistant.';
+        RETURN format('Erreur : utilisateur inexistant %s.', t_id_user);
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM Billet WHERE id = t_id_billet) THEN

@@ -182,3 +182,6 @@ CREATE TABLE Revente (
     prix DECIMAL(8,2),
     PRIMARY KEY(id_utilisateur, id_billet)
 );
+
+
+\COPY Utilisateurs (id, adresseMail, nom, prenom, dateNaiss) FROM 'DONNEES/utilisateurs.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');

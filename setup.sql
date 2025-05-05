@@ -1,0 +1,14 @@
+SET SEARCH_PATH TO bdav;
+DO $$
+BEGIN
+    RAISE NOTICE 'Chargement des tables...';
+END $$;
+\cd CREATION
+\i create_table.sql
+\i create_triggers.sql
+\i insert_data.sql
+\cd .. 
+\cd ETUDES
+\i test_achat_presidents.sql 
+\i test_limites_billets.sql 
+\cd .. 
