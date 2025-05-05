@@ -137,14 +137,14 @@ BEGIN
     -- On vérifie s'il existe une restriction applicable
     SELECT id, nbMaxBillets INTO t_restriction_id, t_restriction_max
     FROM Restriction
-    WHERE date_debut <= date_billet AND date_fin >= date_billet
+    WHERE date_debut <= t_date_billet AND date_fin >= t_date_billet
       AND EXISTS (
-        SELECT 1 FROM Prix WHERE Prix.type_court = court_type
+        SELECT 1 FROM Prix WHERE Prix.type_court = t_type_court
       )
     ORDER BY date_debut DESC
     LIMIT 1;
 
-    IF restriction_id IS NULL THEN
+    IF t_restriction_id IS NULL THEN
         RAISE EXCEPTION 'Aucune restriction trouvée pour cette date et ce type de court';
     END IF;
 

@@ -139,7 +139,7 @@ BEGIN
     SELECT categorie INTO t_categorie FROM billet WHERE id = t_id_billet;
 
     -- On récupère le type de court du billet
-    SELECT typeCourt INTO t_typecourt FROM billet b 
+    SELECT type_court INTO t_typecourt FROM billet b 
     JOIN Court_Session cs on b.id_session = cs.id_session
     JOIN Court c on cs.id_court = c.id;
 
