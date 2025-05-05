@@ -109,3 +109,48 @@ BEGIN
     RETURN 'Session créée avec succès';
 END;
 $$ LANGUAGE plpgsql;
+
+
+CREATE OR REPLACE FUNCTION achat(
+    t_id_user BIGINT,
+    t_id_billet INT,
+    t_date DATE
+) RETURNS TEXT AS $$
+DECLARE
+    t_categorie VARCHAR(50);
+    t_prix DECIMAL(8,2);
+    t_typecourt VARCHAR(50);
+BEGIN   
+    IF NOT EXISTS (SELECT 1 FROM Utilisateurs WHERE id = t_id_user) THEN
+        RETURN 'Erreur : utilisateur inexistant.';
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM Billet WHERE id = t_id_billet) THEN
+        RETURN 'Erreur : billet inexistant.';
+    END IF;
+
+    IF EXISTS (SELECT 1 FROM Achat WHERE id_billet = t_id_billet) THEN 
+        RETURN 'Le billet % a déjà été acheté.', t_id_billet; 
+    END IF;
+
+
+    -- On récupère la catégorie du billet
+    SELECT categorie INTO t_categorie FROM billet WHERE id = t_id_billet;
+
+    -- On récupère le type de court du billet
+    SELECT typeCourt INTO t_typecourt FROM billet b 
+    JOIN Court_Session cs on b.id_session = cs.id_session
+    JOIN Court c on cs.id_court = c.id;
+
+
+    -- Avec catégorie,type_court on récupère le prix
+    SELECT prix INTO t_prix FROM Prix WHERE type_court = t_typecourt AND categorie = t_categorie;
+
+    INSERT INTO Achat(id_utilisateur, id_billet, date, prix)
+    VALUES (t_id_user, t_id_billet, t_date, t_prix);
+
+    RETURN 'Achat réussi';
+
+
+END;
+$$ LANGUAGE plpgsql;

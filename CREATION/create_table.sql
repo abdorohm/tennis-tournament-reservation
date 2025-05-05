@@ -171,8 +171,7 @@ CREATE TABLE Achat (
     id_billet INT REFERENCES Billet(id),
     date TIMESTAMP,
     prix DECIMAL(8,2),
-    PRIMARY KEY(id_utilisateur, id_billet),
-    CHECK (EXTRACT(HOUR FROM date) >= 10)
+    PRIMARY KEY(id_utilisateur, id_billet)
 );
 
 
