@@ -1,0 +1,3 @@
+- test ventes selon categories
+- test limite billets
+- test affluence site
