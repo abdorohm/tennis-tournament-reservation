@@ -188,8 +188,7 @@ BEGIN
     SELECT b.date, c.type_court INTO t_date_billet, t_type_court
     FROM Billet b
     JOIN Session s ON b.id_session = s.id
-    JOIN Court_Session cs ON s.id = cs.id_session
-    JOIN Court c ON cs.id_court = c.id
+    JOIN Court c ON s.id_court = c.id
     WHERE b.id = NEW.id_billet
     LIMIT 1;
 
@@ -217,8 +216,7 @@ BEGIN
     FROM Achat a
     JOIN Billet b ON a.id_billet = b.id
     JOIN Session s ON b.id_session = s.id
-    JOIN Court_Session cs ON s.id = cs.id_session
-    JOIN Court c ON cs.id_court = c.id
+    JOIN Court c ON s.id_court = c.id
     WHERE a.id_utilisateur = NEW.id_utilisateur
       AND c.type_court = t_type_court
       AND (

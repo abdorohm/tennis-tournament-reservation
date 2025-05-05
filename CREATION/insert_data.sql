@@ -101,10 +101,7 @@ BEGIN
 
 
     INSERT INTO Session(id, date, type_session, moment, places) 
-    VALUES (t_id, t_date, t_type_session, t_moment, t_places);
-
-    INSERT INTO Court_Session(id_court, id_session)
-    VALUES (t_id_court, t_id);
+    VALUES (t_id, t_id_court, t_date, t_type_session, t_moment, t_places);
 
     RETURN 'Session créée avec succès';
 END;
@@ -140,8 +137,8 @@ BEGIN
 
     -- On récupère le type de court du billet
     SELECT type_court INTO t_typecourt FROM billet b 
-    JOIN Court_Session cs on b.id_session = cs.id_session
-    JOIN Court c on cs.id_court = c.id;
+    JOIN Session s on b.id_session = s.id
+    JOIN Court c on s.id_court = c.id;
 
 
     -- Avec catégorie,type_court on récupère le prix

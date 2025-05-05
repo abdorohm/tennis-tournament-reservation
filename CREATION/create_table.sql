@@ -19,7 +19,6 @@ DROP TABLE IF EXISTS LicenciesFFT CASCADE;
 DROP TABLE IF EXISTS UtilisateursPremium CASCADE;
 DROP TABLE IF EXISTS PresidentsClub CASCADE;
 DROP TABLE IF EXISTS Utilisateurs CASCADE;
-DROP TABLE IF EXISTS Court_Session CASCADE;
 DROP TABLE IF EXISTS Connexions CASCADE;
 
 
@@ -118,16 +117,11 @@ CREATE TABLE Joueurs (
 
 CREATE TABLE Session (
     id BIGINT PRIMARY KEY,
+    id_court BIGINT REFERENCES Court(id),
     date DATE NOT NULL,
     type_session VARCHAR(20) CHECK (type_session IN ('qualification', 'principal')),
     moment VARCHAR(20) CHECK (moment IN ('journée', 'soirée')),
     places INT NOT NULL
-);
-
-CREATE TABLE Court_Session (
-    id_court INT REFERENCES Court(id),
-    id_session INT REFERENCES Session(id),
-    PRIMARY KEY(id_court, id_session)
 );
 
 CREATE TABLE Match (
@@ -185,10 +179,9 @@ CREATE TABLE Revente (
 
 
 \COPY Utilisateurs (id, adresseMail, nom, prenom, dateNaiss) FROM 'DONNEES/utilisateurs.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
-\COPY Session (id, date, type_session, moment, places) FROM 'DONNEES/session.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
 \COPY Categories (nom) FROM 'DONNEES/categories.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
-\COPY Billet (id, categorie, date, id_session) FROM 'DONNEES/billet.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
 \COPY PresidentsClub (id, club) FROM 'DONNEES/presidents.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
 \COPY TypeCourt (nom) FROM 'DONNEES/typecourt.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
 \COPY Court (id, nom, capacite, type_court) FROM 'DONNEES/court.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
-\COPY Court_Session (id_court, id_session) FROM 'DONNEES/court_session.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\COPY Session (id, id_court, date, type_session, moment, places) FROM 'DONNEES/session.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\COPY Billet (id, categorie, date, id_session) FROM 'DONNEES/billet.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
