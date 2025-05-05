@@ -108,6 +108,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 
+-- Procédure pour acheter un billet à l'utilisateur
 CREATE OR REPLACE FUNCTION achat(
     t_id_user BIGINT,
     t_id_billet INT,
@@ -150,5 +151,49 @@ BEGIN
     RETURN 'Achat réussi';
 
 
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- Procédure pour connecter un utilisateur
+CREATE OR REPLACE FUNCTION connecter(p_utilisateur_id INT)
+RETURNS TEXT AS $$
+DECLARE
+    est_grand_public BOOLEAN;
+    places_disponibles INT;
+    position_file INT;
+    connexion_id INT;
+BEGIN
+    SELECT EXISTS(SELECT 1 FROM GrandPublic WHERE id = p_utilisateur_id) INTO est_grand_public;
+    
+    IF NOT est_grand_public THEN
+        RETURN 'Erreur : Seuls les utilisateurs GrandPublic peuvent se connecter';
+    END IF;
+    
+    -- On regarde si l'utilisateur est déjà connecté
+    IF EXISTS(SELECT 1 FROM Connexions WHERE id_utilisateur = p_utilisateur_id) THEN
+        RETURN 'Utilisateur déjà connecté';
+    END IF;
+    
+    -- On compte le nombre de connexions
+    SELECT COUNT(*) INTO places_disponibles FROM Connexions;
+    
+    IF places_disponibles < 5 THEN -- limite = 5
+        -- On trouve l'id pour l'utilisateur à connecter
+        SELECT COALESCE(MAX(id), 0) + 1 INTO connexion_id FROM Connexions;
+        
+        INSERT INTO Connexions (id, id_utilisateur, date_connexion)
+        VALUES (connexion_id, p_utilisateur_id, NOW());
+        
+        RETURN 'Connexion réussie';
+    ELSE
+        -- On calcule l'id pour l'utilisateur à intégrer dans la file d'attente
+        SELECT COALESCE(MAX(position), 0) + 1 INTO position_file FROM File_attente;
+        
+        INSERT INTO File_attente (file_id, id_utilisateur, position, dateArrivee)
+        VALUES (nextval('file_attente_file_id_seq'), p_utilisateur_id, position_file, NOW());
+        
+        RETURN 'Serveur occupé - Vous êtes en position ' || position_file || ' dans la file d''attente';
+    END IF;
 END;
 $$ LANGUAGE plpgsql;
