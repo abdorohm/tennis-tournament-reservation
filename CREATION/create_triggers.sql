@@ -195,9 +195,11 @@ BEGIN
 
     -- On détermine ensuite la limite en fonction des restrictions 
     IF t_type_court = 'Principal' THEN
+        RAISE NOTICE 'Court Principal, date % ...', t_date_billet;
         t_limite_billets := 4; -- 4 billets max pour courts principaux (toujours)
     
     ELSIF t_type_court = 'Annexe' THEN
+        RAISE NOTICE 'Court annexe, date % ...', t_date_billet;
         IF t_date_billet BETWEEN DATE '2025-05-25' AND DATE '2025-06-01' THEN
             t_limite_billets := 4; -- 4 billets max pour annexes du 25 mai au 1er juin
         ELSIF t_date_billet BETWEEN DATE '2025-06-02' AND DATE '2025-06-08' THEN
@@ -236,6 +238,8 @@ BEGIN
             'Limite de % billets atteinte pour les courts % (date: %)',
             t_limite_billets, t_type_court, t_date_billet;
     END IF;
+
+    RAISE NOTICE 'Billets existants % , Billets limites % ', t_nb_billets_existants, t_limite_billets;
 
     RETURN NEW;
 END;

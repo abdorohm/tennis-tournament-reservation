@@ -11,4 +11,5 @@ END $$;
 \cd ETUDES
 \i test_achat_presidents.sql 
 \i test_limites_billets.sql 
+\i test_billet_deja_achete.sql
 \cd .. 
