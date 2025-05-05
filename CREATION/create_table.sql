@@ -189,3 +189,4 @@ CREATE TABLE Revente (
 \COPY Categories (nom) FROM 'DONNEES/categories.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
 \COPY Billet (id, categorie, date, id_session) FROM 'DONNEES/billet.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
 \COPY PresidentsClub (id, club) FROM 'DONNEES/presidents.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
+\COPY Court (id, nom, capacite, type_court) FROM 'DONNEES/court.csv' WITH (FORMAT csv, HEADER true, DELIMITER ',', ENCODING 'UTF8');
