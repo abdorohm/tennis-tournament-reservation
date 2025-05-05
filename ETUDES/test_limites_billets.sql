@@ -1,0 +1,4 @@
+SELECT achat(1,1,'2025-01-29');
+SELECT achat(1,2,'2025-01-29');
+SELECT achat(1,3,'2025-01-29');
+SELECT achat(1,4,'2025-01-29');

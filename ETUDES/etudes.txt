@@ -1,3 +1,0 @@
-- test achats selon categories
-- test limite billets
-- test affluence site
