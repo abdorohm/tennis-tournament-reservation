@@ -131,7 +131,7 @@ BEGIN
     END IF;
 
     IF EXISTS (SELECT 1 FROM Achat WHERE id_billet = t_id_billet) THEN 
-        RETURN 'Le billet % a déjà été acheté.', t_id_billet; 
+        RETURN format('Le billet %s a déjà été acheté.', t_id_billet); 
     END IF;
 
 
