@@ -202,7 +202,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 
-
+-- Prepare pour accéder aux événements disponibles
 PREPARE accessible_events(BIGINT) AS
 SELECT s.id, s.date, s.type_session, s.moment, c.nom AS court
 FROM Session s
@@ -214,17 +214,22 @@ WHERE NOT EXISTS (
 )
 AND s.date >= CURRENT_DATE;
 
+-- Procédure pour annuler une réservation
 CREATE OR REPLACE FUNCTION annuler_reservation(p_utilisateur INT, p_billet INT)
 RETURNS TEXT AS $$
 BEGIN
+    -- On vérifie si l'utilisateur existe
     IF NOT EXISTS (SELECT 1 FROM Utilisateurs WHERE id = p_utilisateur) THEN 
         RETURN format('Utilisateur %s n''existe pas.', p_utilisateur);
     END IF;
 
+    -- On vérifie si le billet existe
     IF NOT EXISTS (SELECT 1 FROM Billet WHERE id = p_billet) THEN 
         RETURN format('Le billet %s n''existe pas.', p_billet);
     END IF;
 
+
+    -- On vérifie si l'achat a bien été effectué
     IF NOT EXISTS (
         SELECT 1 FROM Achat a WHERE a.id_utilisateur = p_utilisateur AND a.id_billet = p_billet
     ) THEN

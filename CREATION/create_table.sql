@@ -170,9 +170,12 @@ CREATE TABLE Achat (
 
 
 CREATE TABLE Revente (
-    id_utilisateur INT REFERENCES Utilisateurs(id),
+    id_revente BIGINT PRIMARY KEY,
+    id_revendeur INT REFERENCES Utilisateurs(id),
+    id_acheteur INT REFERENCES Utilisateurs(id),
     id_billet INT REFERENCES Billet(id),
-    date DATE,
+    date_revente TIMESTAMP,
+    date_achat TIMESTAMP,
     prix DECIMAL(8,2),
-    PRIMARY KEY(id_utilisateur, id_billet)
+    CHECK(id_acheteur <> id_revendeur)
 );
