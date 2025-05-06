@@ -1,6 +1,6 @@
-SELECT connecter(1);
-SELECT connecter(2);
-SELECT connecter(3);
-SELECT connecter(4);
-SELECT connecter(5);
-SELECT connecter(6);
+SELECT connecter(41);
+SELECT connecter(42);
+SELECT connecter(43);
+SELECT connecter(44);
+SELECT connecter(45);
+SELECT connecter(46);

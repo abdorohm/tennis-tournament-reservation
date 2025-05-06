@@ -1,0 +1,1 @@
+SELECT annuler_reservation(1,1);

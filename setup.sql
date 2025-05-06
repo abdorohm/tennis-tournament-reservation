@@ -9,8 +9,10 @@ END $$;
 \i insert_data.sql
 \cd .. 
 \cd ETUDES
+\i fonctions.sql
 \i test_date_achat_presidents.sql 
 \i test_limites_billets.sql 
 \i test_achat_deja_effectue.sql
 \i test_connexion.sql
+\i test_annulation.sql
 \cd .. 
