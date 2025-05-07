@@ -253,7 +253,7 @@ END;
 $$ LANGUAGE plpgsql;
 
 
--- afficher les billets détenu par un utillisateur
+-- afficher les billets acheter par un utillisateur sur le site officiel
 CREATE OR REPLACE FUNCTION voir_billets(p_utilisateur_id INT)
 RETURNS TABLE (
     billet_id INT,
@@ -269,5 +269,49 @@ BEGIN
     JOIN Billet b ON a.id_billet = b.id
     JOIN Session s ON b.id_session = s.id
     WHERE a.id_utilisateur = p_utilisateur_id;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- pour voir le propriétaire d'un billet
+CREATE OR REPLACE FUNCTION proprietaire_billet(p_billet_id INT)
+RETURNS INT AS $$
+DECLARE
+    t_existe BOOLEAN;
+    t_dernier_acheteur INT;
+    t_acheteur_initial INT;
+BEGIN
+    -- verifie si le billet existe
+    SELECT EXISTS(SELECT 1 FROM Billet WHERE id = p_billet_id) INTO t_existe;
+
+    IF NOT t_existe THEN
+        RAISE EXCEPTION 'Le billet % n''existe pas.', p_billet_id;
+    END IF;
+
+    -- on recherche le derniere acheteur du billet dans la table revente
+    SELECT r.id_acheteur INTO t_dernier_acheteur
+    FROM Revente r
+    JOIN Utilisateurs u ON u.id = r.id_acheteur
+    WHERE r.id_billet = p_billet_id
+    ORDER BY r.date_revente DESC
+    LIMIT 1;
+
+    IF t_dernier_acheteur IS NOT NULL THEN
+        RETURN t_dernier_acheteur;
+    END IF;
+
+    -- sinon on cherche l'acheteur initial du billet dans la table achat
+    SELECT a.id_utilisateur INTO t_acheteur_initial
+    FROM Achat a
+    JOIN Utilisateurs u ON u.id = a.id_utilisateur
+    WHERE a.id_billet = p_billet_id
+    LIMIT 1;
+
+    IF t_acheteur_initial IS NOT NULL THEN
+        RETURN t_acheteur_initial;
+    END IF;
+
+    -- sinon aucun proprietaire valide du billet est trouvé
+    RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
