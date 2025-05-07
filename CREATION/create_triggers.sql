@@ -2,6 +2,7 @@ DROP TRIGGER IF EXISTS trigger_verifier_age ON Tirage_au_sort;
 DROP TRIGGER IF EXISTS trigger_verifier_tirage_avant_achat ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_achat ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_nb_billets ON Achat;
+DROP TRIGGER IF EXISTS trigger_billet_unique ON Achat;
 
 
 CREATE OR REPLACE FUNCTION verifier_age_tirage()
@@ -65,7 +66,7 @@ BEGIN
         IF NEW.date::DATE NOT BETWEEN t_date_tirage AND t_date_tirage + INTERVAL '2 days' THEN
             RAISE EXCEPTION 'Le créneau de réservation de 2 jours est dépassé pour cet utilisateur Grand Public.';
         END IF;
-        
+
     END IF;
 
     RETURN NEW;
@@ -194,3 +195,25 @@ CREATE TRIGGER trigger_verifier_nb_billets
 BEFORE INSERT ON Achat
 FOR EACH ROW 
 EXECUTE FUNCTION verifier_nb_billets();
+
+
+-- empeche un utilisateur d'acheter 2 fois le même billet
+CREATE OR REPLACE FUNCTION verifier_billet_unique()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM Achat
+        WHERE id_utilisateur = NEW.id_utilisateur
+          AND id_billet = NEW.id_billet
+    ) THEN
+        RAISE EXCEPTION 'Cet utilisateur a déjà acheté ce billet.';
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_billet_unique
+BEFORE INSERT ON Achat
+FOR EACH ROW
+EXECUTE FUNCTION verifier_billet_unique();

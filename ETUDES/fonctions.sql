@@ -242,3 +242,32 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
+
+-- retire un utilisateur de la file d'attente
+CREATE OR REPLACE FUNCTION liberer_utilisateur_file(p_utilisateur_id INT)
+RETURNS TEXT AS $$
+BEGIN
+    DELETE FROM File_attente WHERE id_utilisateur = p_utilisateur_id;
+    RETURN 'Utilisateur retiré de la file d''attente. Il peut maintenant acheter.';
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- afficher les billets détenu par un utillisateur
+CREATE OR REPLACE FUNCTION voir_billets(p_utilisateur_id INT)
+RETURNS TABLE (
+    billet_id INT,
+    date_achat TIMESTAMP,
+    prix DECIMAL,
+    session_id INT,
+    date_session DATE
+) AS $$
+BEGIN
+    RETURN QUERY
+    SELECT a.id_billet, a.date, a.prix, s.id, s.date
+    FROM Achat a
+    JOIN Billet b ON a.id_billet = b.id
+    JOIN Session s ON b.id_session = s.id
+    WHERE a.id_utilisateur = p_utilisateur_id;
+END;
+$$ LANGUAGE plpgsql;
