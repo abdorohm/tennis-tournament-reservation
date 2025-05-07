@@ -46,16 +46,26 @@ CREATE OR REPLACE FUNCTION verifier_reservation_gpublic()
 RETURNS TRIGGER AS $$
 DECLARE
     t_statut VARCHAR(20);
+    t_date_tirage DATE;
 BEGIN
     -- On regarde si l'utilisateur est un grand public 
     IF EXISTS(SELECT 1 FROM GrandPublic WHERE GrandPublic.id = NEW.id_utilisateur) THEN
-        SELECT statut INTO t_statut 
+        SELECT statut, dateTirage INTO t_statut, t_date_tirage
         FROM Tirage_au_sort
         WHERE id_utilisateur = NEW.id_utilisateur;
 
         IF t_statut IS NULL OR t_statut != 'gagnant' THEN
             RAISE EXCEPTION ' Utilisateur grand public doit avoir été tiré au sort pour pouvoir réserver';
         END IF;
+
+        IF t_date_tirage IS NULL THEN
+            RAISE EXCEPTION 'Date de tirage manquante pour l''utilisateur Grand Public.';
+        END IF;
+
+        IF NEW.date::DATE NOT BETWEEN t_date_tirage AND t_date_tirage + INTERVAL '2 days' THEN
+            RAISE EXCEPTION 'Le créneau de réservation de 2 jours est dépassé pour cet utilisateur Grand Public.';
+        END IF;
+        
     END IF;
 
     RETURN NEW;
@@ -67,6 +77,8 @@ CREATE TRIGGER trigger_verifier_tirage_avant_achat
 BEFORE INSERT OR UPDATE ON Achat
 FOR EACH ROW
 EXECUTE FUNCTION verifier_reservation_gpublic();
+
+
 
 CREATE OR REPLACE FUNCTION verifier_reservation_date()
 RETURNS TRIGGER AS $$
