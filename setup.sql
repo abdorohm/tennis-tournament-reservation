@@ -6,6 +6,7 @@ END $$;
 \cd CREATION
 \i create_table.sql
 \i create_triggers.sql
+\i create_triggers_users.sql
 \i insert_data.sql
 \cd .. 
 \cd ETUDES

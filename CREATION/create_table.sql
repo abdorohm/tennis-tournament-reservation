@@ -30,7 +30,8 @@ CREATE TABLE Utilisateurs (
     adresseMail VARCHAR(100) UNIQUE NOT NULL,
     nom VARCHAR(100) NOT NULL,
     prenom VARCHAR(100) NOT NULL,
-    dateNaiss DATE NOT NULL
+    dateNaiss DATE NOT NULL,
+    CHECK (dateNaiss <= CURRENT_DATE)
 );
 
 CREATE TABLE PresidentsClub (
