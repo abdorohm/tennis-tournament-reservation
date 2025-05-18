@@ -1,5 +1,3 @@
-DROP TRIGGER IF EXISTS trigger_verifier_age ON Tirage_au_sort;
-DROP TRIGGER IF EXISTS trigger_verifier_tirage_avant_achat ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_achat ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_nb_billets ON Achat;
 DROP TRIGGER IF EXISTS trigger_billet_unique ON Achat;
@@ -7,81 +5,6 @@ DROP TRIGGER IF EXISTS trigger_verifier_date_billet ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_prix_billet ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_revente ON Revente;
 DROP TRIGGER IF EXISTS trigger_verifier_prix_revente ON Revente;
-
-
-CREATE OR REPLACE FUNCTION verifier_age_tirage()
-RETURNS TRIGGER AS $$
-DECLARE
-    date_naissance DATE;
-    age_utilisateur INT;
-BEGIN
-    -- On récupère la date de naissance de l'utilisateur
-    SELECT dateNaiss INTO date_naissance
-    FROM Utilisateurs
-    WHERE id = NEW.id_utilisateur;
-
-    IF date_naissance IS NULL THEN
-        RAISE EXCEPTION 'L utilisateur n existe pas ou ne possède pas de date de naissance';
-    END IF;
-
-    -- On calcule son age
-    age_utilisateur := DATE_PART('year', NEW.dateTirage) - DATE_PART('year', date_naissance);
-
-    -- Si son anniversaire n'est pas encore passée, c'est age - 1
-    IF TO_CHAR(NEW.dateTirage, 'MMDD') < TO_CHAR(date_naissance, 'MMDD') THEN
-        age_utilisateur := age_utilisateur - 1;
-    END IF;
-
-    IF age_utilisateur < 15 THEN
-        RAISE EXCEPTION 'L''utilisateur doit avoir au moins 15 ans pour participer au tirage au sort';
-    END IF;
-
-    RETURN NEW;
-END;
-$$ LANGUAGE plpgsql;
-
-
-CREATE TRIGGER trigger_verifier_age
-BEFORE INSERT OR UPDATE ON Tirage_au_sort
-FOR EACH ROW
-EXECUTE FUNCTION verifier_age_tirage();
-
-
-CREATE OR REPLACE FUNCTION verifier_reservation_gpublic()
-RETURNS TRIGGER AS $$
-DECLARE
-    t_statut VARCHAR(20);
-    t_date_tirage DATE;
-BEGIN
-    -- On regarde si l'utilisateur est un grand public 
-    IF EXISTS(SELECT 1 FROM GrandPublic WHERE GrandPublic.id = NEW.id_utilisateur) THEN
-        SELECT statut, dateTirage INTO t_statut, t_date_tirage
-        FROM Tirage_au_sort
-        WHERE id_utilisateur = NEW.id_utilisateur;
-
-        IF t_statut IS NULL OR t_statut != 'gagnant' THEN
-            RAISE EXCEPTION ' Utilisateur grand public doit avoir été tiré au sort pour pouvoir réserver';
-        END IF;
-
-        IF t_date_tirage IS NULL THEN
-            RAISE EXCEPTION 'Date de tirage manquante pour l''utilisateur Grand Public.';
-        END IF;
-
-        IF NEW.date::DATE NOT BETWEEN t_date_tirage AND t_date_tirage + INTERVAL '2 days' THEN
-            RAISE EXCEPTION 'Le créneau de réservation de 2 jours est dépassé pour cet utilisateur Grand Public.';
-        END IF;
-
-    END IF;
-
-    RETURN NEW;
-
-END;
-$$ LANGUAGE plpgsql;
-
-CREATE TRIGGER trigger_verifier_tirage_avant_achat
-BEFORE INSERT OR UPDATE ON Achat
-FOR EACH ROW
-EXECUTE FUNCTION verifier_reservation_gpublic();
 
 
 

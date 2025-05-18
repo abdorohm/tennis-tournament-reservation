@@ -12,7 +12,6 @@ DROP TABLE IF EXISTS Court CASCADE;
 DROP TABLE IF EXISTS TypeCourt CASCADE;
 DROP TABLE IF EXISTS Categories CASCADE;
 DROP TABLE IF EXISTS File_attente CASCADE;
-DROP TABLE IF EXISTS Tirage_au_sort CASCADE;
 DROP TABLE IF EXISTS GrandPublic CASCADE;
 DROP TABLE IF EXISTS Handicap CASCADE;
 DROP TABLE IF EXISTS LicenciesFFT CASCADE;
@@ -56,16 +55,6 @@ CREATE TABLE Handicap (
 
 CREATE TABLE GrandPublic (
     id INT PRIMARY KEY REFERENCES Utilisateurs(id)
-);
-
--- Tirage au sort
-CREATE TABLE Tirage_au_sort (
-    tirage_id BIGINT PRIMARY KEY,
-    id_utilisateur INT UNIQUE REFERENCES GrandPublic(id),
-    dateInscription DATE,
-    statut VARCHAR(20),
-    dateTirage DATE,
-    CHECK (dateTirage > DATE '2025-01-27' AND dateTirage < DATE '2025-02-09')
 );
 
 
