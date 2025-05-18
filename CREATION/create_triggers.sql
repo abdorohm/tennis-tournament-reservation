@@ -6,6 +6,7 @@ DROP TRIGGER IF EXISTS trigger_verifier_prix_billet ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_revente ON Revente;
 DROP TRIGGER IF EXISTS trigger_verifier_prix_revente ON Revente;
 DROP TRIGGER IF EXISTS trigger_verifier_billet_deja_achete ON Achat;
+DROP TRIGGER IF EXISTS controle_temps_trigger ON Temps;
 
 
 
@@ -277,3 +278,25 @@ CREATE TRIGGER trigger_verifier_billet_deja_achete
 BEFORE INSERT ON Achat
 FOR EACH ROW
 EXECUTE FUNCTION verifier_billet_deja_achete();
+
+
+
+-- trigger controle_temps donné dans le sujet
+CREATE OR REPLACE FUNCTION controle_temps() RETURNS TRIGGER AS $$
+BEGIN
+    IF TG_OPNAME = ’UPDATE’ THEN
+        IF NEW.jour < OLD.jour THEN RAISE EXCEPTION 'Impossible';
+        ELSIF NEW.jour = OLD.jour AND NEW.heure < OLD.heure
+            THEN RAISE EXCEPTION 'Impossible';
+        END IF;
+    ELSIF TG_OPNAME = ’INSERT’ THEN
+        IF (SELECT COUNT(*) FROM Temps) > 0 THEN RAISE EXCEPTION 'Impossible';
+        END IF;
+    END IF;
+RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER controle_temps_trigger BEFORE UPDATE OR INSERT ON Temps
+FOR EACH ROW
+EXECUTE PROCEDURE controle_temps();

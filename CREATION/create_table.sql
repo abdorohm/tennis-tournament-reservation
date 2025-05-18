@@ -19,6 +19,7 @@ DROP TABLE IF EXISTS UtilisateursPremium CASCADE;
 DROP TABLE IF EXISTS PresidentsClub CASCADE;
 DROP TABLE IF EXISTS Utilisateurs CASCADE;
 DROP TABLE IF EXISTS Connexions CASCADE;
+DROP TABLE IF EXISTS Temps CASCADE;
 
 
 
@@ -172,6 +173,12 @@ CREATE TABLE Revente (
     prix DECIMAL(8,2),
     CHECK(id_acheteur <> id_revendeur),
     CHECK (date_revente < date_achat)
+);
+
+
+CREATE TABLE Temps (
+    jour INTEGER NOT NULL,
+    heure INTEGER NOT NULL CHECK (heure >= 0 AND heure < 24)
 );
 
 
