@@ -173,3 +173,22 @@ CREATE TABLE Revente (
     CHECK(id_acheteur <> id_revendeur),
     CHECK (date_revente < date_achat)
 );
+
+
+CREATE INDEX idx_file_att_id_user ON File_attente(id_utilisateur);
+
+CREATE INDEX idx_date_connexion ON Connexions(date_connexion);
+
+CREATE INDEX idx_match_tour ON Match(tour);
+
+CREATE INDEX idx_matchs_id_joueur ON Match_Joueurs(id_joueur);
+
+CREATE INDEX idx_revente_date_achat ON Revente(date_achat);
+
+CREATE INDEX idx_revente_date_revente ON Revente(date_revente);
+
+CREATE INDEX idx_court_categ_categ_nom ON Court_Categories(categorie_nom);
+
+CREATE INDEX idx_session_date ON Session(date);
+
+CREATE INDEX idx_billet_date ON Billet(date);
