@@ -284,16 +284,18 @@ EXECUTE FUNCTION verifier_billet_deja_achete();
 -- trigger controle_temps donné dans le sujet
 CREATE OR REPLACE FUNCTION controle_temps() RETURNS TRIGGER AS $$
 BEGIN
-    IF TG_OPNAME = ’UPDATE’ THEN
-        IF NEW.jour < OLD.jour THEN RAISE EXCEPTION 'Impossible';
-        ELSIF NEW.jour = OLD.jour AND NEW.heure < OLD.heure
-            THEN RAISE EXCEPTION 'Impossible';
+    IF TG_OP = 'UPDATE' THEN
+        IF NEW.jour < OLD.jour THEN 
+            RAISE EXCEPTION 'Impossible de revenir en arriere dans le temps';
+        ELSIF NEW.jour = OLD.jour AND NEW.heure < OLD.heure THEN 
+            RAISE EXCEPTION 'Impossible de revenir en arriere dans le temps';
         END IF;
-    ELSIF TG_OPNAME = ’INSERT’ THEN
-        IF (SELECT COUNT(*) FROM Temps) > 0 THEN RAISE EXCEPTION 'Impossible';
+    ELSIF TG_OP = 'INSERT' THEN
+        IF (SELECT COUNT(*) FROM Temps) > 0 THEN 
+            RAISE EXCEPTION 'Il ne peut y avoir qu''un seul enregistrement de temps';
         END IF;
     END IF;
-RETURN NEW;
+    RETURN NEW;
 END;
 $$ LANGUAGE plpgsql;
 
