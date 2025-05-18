@@ -327,3 +327,35 @@ BEGIN
     RAISE NOTICE 'Toutes les connexions et la file d''attente ont été purgées.';
 END;
 $$ LANGUAGE plpgsql;
+
+
+CREATE OR REPLACE FUNCTION avancer_temps(nb_heures INT) 
+RETURNS TEXT AS $$
+DECLARE
+    current_jour INT;
+    current_heure INT;
+    new_heure INT;
+    new_jour INT;
+BEGIN
+    -- Récupérer le temps actuel
+    SELECT jour, heure INTO current_jour, current_heure FROM Temps LIMIT 1;
+    
+    IF NOT FOUND THEN
+        INSERT INTO Temps VALUES (0, 0);
+        RETURN 'Temps initialisé à jour 0, heure 0';
+    ELSE
+        -- Calculer le nouveau temps
+        new_heure := current_heure + nb_heures;
+        new_jour := current_jour + (new_heure / 24);
+        new_heure := new_heure % 24;
+        
+        -- Mettre à jour la table Temps
+        UPDATE Temps SET 
+            jour = new_jour,
+            heure = new_heure;
+        
+        RETURN format('Temps avancé de %s heures. Nouveau temps: jour %s, heure %s', 
+                     nb_heures, new_jour, new_heure);
+    END IF;
+END;
+$$ LANGUAGE plpgsql;
