@@ -5,6 +5,7 @@ DROP TRIGGER IF EXISTS trigger_verifier_date_billet ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_prix_billet ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_revente ON Revente;
 DROP TRIGGER IF EXISTS trigger_verifier_prix_revente ON Revente;
+DROP TRIGGER IF EXISTS trigger_verifier_billet_deja_achete ON Achat;
 
 
 
@@ -255,3 +256,24 @@ CREATE TRIGGER trigger_verifier_prix_revente
 BEFORE INSERT ON Revente
 FOR EACH ROW
 EXECUTE FUNCTION verifier_prix_revente();
+
+
+-- verifie si un billet a déjà été acheté
+CREATE OR REPLACE FUNCTION verifier_billet_deja_achete()
+RETURNS TRIGGER AS $$
+BEGIN
+    IF EXISTS (
+        SELECT 1 FROM Achat
+        WHERE id_billet = NEW.id_billet
+    ) THEN
+        RAISE EXCEPTION 'Le billet % a déjà été acheté par un autre utilisateur.', NEW.id_billet;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_verifier_billet_deja_achete
+BEFORE INSERT ON Achat
+FOR EACH ROW
+EXECUTE FUNCTION verifier_billet_deja_achete();
