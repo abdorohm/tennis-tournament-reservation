@@ -16,4 +16,5 @@ END $$;
 \i test_achat_deja_effectue.sql
 \i test_connexion.sql
 \i test_annulation.sql
+\i test_purge.sql
 \cd .. 

@@ -315,3 +315,15 @@ BEGIN
     RETURN NULL;
 END;
 $$ LANGUAGE plpgsql;
+
+
+CREATE OR REPLACE FUNCTION purger_connexions_et_file()
+RETURNS void AS $$
+BEGIN
+    DELETE FROM Connexions;
+
+    DELETE FROM File_attente;
+
+    RAISE NOTICE 'Toutes les connexions et la file d''attente ont été purgées.';
+END;
+$$ LANGUAGE plpgsql;

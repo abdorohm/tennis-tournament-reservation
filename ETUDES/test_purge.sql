@@ -1,0 +1,1 @@
+SELECT purger_connexions_et_file();
