@@ -255,4 +255,3 @@ CREATE TRIGGER trigger_verifier_prix_revente
 BEFORE INSERT ON Revente
 FOR EACH ROW
 EXECUTE FUNCTION verifier_prix_revente();
-

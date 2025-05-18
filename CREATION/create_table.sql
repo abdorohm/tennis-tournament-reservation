@@ -81,7 +81,8 @@ CREATE TABLE Court (
     id BIGINT PRIMARY KEY,
     nom VARCHAR(100) UNIQUE NOT NULL,
     capacite INT NOT NULL,
-    type_court VARCHAR(50) REFERENCES TypeCourt(nom)
+    type_court VARCHAR(50) REFERENCES TypeCourt(nom),
+    CHECK (capacite > 0)
 );
 
 CREATE TABLE Categories (
@@ -133,7 +134,8 @@ CREATE TABLE Restriction (
     type_court VARCHAR(50) REFERENCES TypeCourt(nom),
     date_debut DATE,
     date_fin DATE,
-    nbMaxBillets INT
+    nbMaxBillets INT,
+    CHECK(date_debut < date_fin)
 );
 
 CREATE TABLE Billet (
@@ -168,5 +170,6 @@ CREATE TABLE Revente (
     date_revente TIMESTAMP,
     date_achat TIMESTAMP,
     prix DECIMAL(8,2),
-    CHECK(id_acheteur <> id_revendeur)
+    CHECK(id_acheteur <> id_revendeur),
+    CHECK (date_revente < date_achat)
 );
