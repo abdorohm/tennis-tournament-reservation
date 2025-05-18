@@ -157,7 +157,8 @@ CREATE TABLE Billet (
 CREATE TABLE Prix (
     type_court VARCHAR(50) REFERENCES TypeCourt(nom),
     categorie VARCHAR(50) REFERENCES Categories(nom),
-    prix DECIMAL(8,2)
+    prix DECIMAL(8,2),
+    PRIMARY KEY(type_court, categorie)
 );
 
 -- Transactions
