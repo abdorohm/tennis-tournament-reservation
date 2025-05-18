@@ -3,6 +3,8 @@ DROP TRIGGER IF EXISTS trigger_verifier_tirage_avant_achat ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_achat ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_nb_billets ON Achat;
 DROP TRIGGER IF EXISTS trigger_billet_unique ON Achat;
+DROP TRIGGER IF EXISTS trigger_verifier_date_billet ON Achat;
+DROP TRIGGER IF EXISTS trigger_verifier_prix_billet ON Achat;
 
 
 CREATE OR REPLACE FUNCTION verifier_age_tirage()
@@ -217,3 +219,62 @@ CREATE TRIGGER trigger_billet_unique
 BEFORE INSERT ON Achat
 FOR EACH ROW
 EXECUTE FUNCTION verifier_billet_unique();
+
+
+-- vérifie que la date d'achat du billet concerne une session qui n'est pas encore passée
+CREATE OR REPLACE FUNCTION verifier_date_billet()
+RETURNS TRIGGER AS $$
+DECLARE 
+    t_date_session DATE;
+BEGIN 
+    SELECT s.date into t_date_session
+    FROM Billet b 
+    JOIN Session s ON b.id_session = s.id 
+    WHERE b.id = NEW.id_billet;
+
+    IF t_date_session < CURRENT_DATE THEN 
+        RAISE EXCEPTION 'Impossible d''acheter un billet pour une session déjà passée (%).', date_session;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+
+-- verifie si le prix d'achat est correct par rapport à la table prix 
+CREATE TRIGGER trigger_verifier_date_billet 
+BEFORE INSERT ON Achat 
+FOR EACH ROW 
+EXECUTE FUNCTION verifier_date_billet();
+
+
+CREATE OR REPLACE FUNCTION verifier_prix_billet()
+RETURNS TRIGGER AS $$
+DECLARE 
+    t_type_court VARCHAR(50);
+    t_cat_billet VARCHAR(50);
+    t_prix DECIMAL(8,2);
+BEGIN
+    -- On extrait d'abord le court et la catégorie pour la table prix 
+    SELECT c.type_court, b.categorie INTO t_type_court, t_cat_billet
+    FROM Billet b 
+    JOIN Session s on b.id_session = s.id 
+    JOIN Court c on s.id_court = c.id 
+    WHERE b.id = NEW.id_billet;
+
+    SELECT prix INTO t_prix
+    FROM Prix 
+    WHERE type_court = t_type_court AND categorie = t_cat_billet;
+
+    IF NEW.prix != t_prix THEN
+        RAISE EXCEPTION 'Le prix payé (%.2f) ne correspond pas au prix attendu (%.2f)', NEW.prix, t_prix;
+    END IF;
+
+    RETURN NEW;
+END; 
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_verifier_prix_billet 
+BEFORE INSERT ON Achat
+FOR EACH ROW 
+EXECUTE FUNCTION verifier_prix_billet();
