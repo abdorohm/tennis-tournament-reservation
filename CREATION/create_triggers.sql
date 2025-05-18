@@ -5,6 +5,8 @@ DROP TRIGGER IF EXISTS trigger_verifier_nb_billets ON Achat;
 DROP TRIGGER IF EXISTS trigger_billet_unique ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_date_billet ON Achat;
 DROP TRIGGER IF EXISTS trigger_verifier_prix_billet ON Achat;
+DROP TRIGGER IF EXISTS trigger_verifier_date_revente ON Revente;
+DROP TRIGGER IF EXISTS trigger_verifier_prix_revente ON Revente;
 
 
 CREATE OR REPLACE FUNCTION verifier_age_tirage()
@@ -240,14 +242,13 @@ BEGIN
 END;
 $$ LANGUAGE plpgsql;
 
-
--- verifie si le prix d'achat est correct par rapport à la table prix 
 CREATE TRIGGER trigger_verifier_date_billet 
 BEFORE INSERT ON Achat 
 FOR EACH ROW 
 EXECUTE FUNCTION verifier_date_billet();
 
 
+-- verifie si le prix d'achat est correct par rapport à la table prix 
 CREATE OR REPLACE FUNCTION verifier_prix_billet()
 RETURNS TRIGGER AS $$
 DECLARE 
@@ -278,3 +279,57 @@ CREATE TRIGGER trigger_verifier_prix_billet
 BEFORE INSERT ON Achat
 FOR EACH ROW 
 EXECUTE FUNCTION verifier_prix_billet();
+
+
+-- verifie si la date de revente se passe bien avant le debut de la session 
+CREATE OR REPLACE FUNCTION verifier_date_revente()
+RETURNS TRIGGER AS $$
+DECLARE
+    date_session DATE;
+BEGIN
+    SELECT s.date INTO date_session
+    FROM Session s
+    JOIN Billet b ON s.id = b.id_session
+    WHERE b.id = NEW.id_billet;
+    
+    IF CURRENT_DATE >= date_session THEN
+        RAISE EXCEPTION 'Impossible de revendre un billet après le début de la session';
+    END IF;
+    
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_verifier_date_revente
+BEFORE INSERT ON Revente
+FOR EACH ROW
+EXECUTE FUNCTION verifier_date_revente();
+
+
+-- On vérifie que le prix de revente est bien celui fixé par la FFT (disons 50% du prix initial)
+CREATE OR REPLACE FUNCTION verifier_prix_revente()
+RETURNS TRIGGER AS $$
+DECLARE
+    prix_initial DECIMAL(8,2);
+BEGIN
+    SELECT a.prix INTO prix_initial
+    FROM Achat a
+    WHERE a.id_billet = NEW.id_billet AND a.id_utilisateur = NEW.id_revendeur;
+
+    IF prix_initial IS NULL THEN
+        RAISE EXCEPTION 'Achat original introuvable pour l''utilisateur % et le billet %', NEW.id_revendeur, NEW.id_billet;
+    END IF;
+
+    IF NEW.prix <> ROUND(prix_initial * 0.5, 2) THEN
+        RAISE EXCEPTION 'Le prix de revente doit être exactement 50%% du prix initial (%.2f)', prix_initial * 0.5;
+    END IF;
+
+    RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+CREATE TRIGGER trigger_verifier_prix_revente
+BEFORE INSERT ON Revente
+FOR EACH ROW
+EXECUTE FUNCTION verifier_prix_revente();
+
